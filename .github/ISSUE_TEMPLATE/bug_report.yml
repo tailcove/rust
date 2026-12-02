@@ -1,0 +1,59 @@
+name: Bug report
+description: Something in tailcove isn't working as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. The more detail you give, the faster we can fix it.
+
+        **Never paste your ingest token or browser key.** Replace it with `***`.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Tell us what you saw, and what you expected to see instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: The smallest code or steps that show the problem.
+      render: rust
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: tailcove version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: Rust version (rustc --version)
+      placeholder: "rustc 1.91.0"
+    validations:
+      required: true
+  - type: input
+    id: framework
+    attributes:
+      label: Framework (optional)
+      placeholder: "laravel-rust 0.1.4, axum 0.8"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Errors or output
+      description: Any error message, stack trace or console output. This is formatted as code automatically.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and didn't find a duplicate.
+          required: true
+        - label: I removed any tokens, keys and private data from this report.
+          required: true

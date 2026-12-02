@@ -1,0 +1,53 @@
+name: publish
+
+# A pushed `v*` tag, or a dispatch on a tag (auto-release dispatches it, since a tag pushed with the
+# workflow token starts nothing by itself). The version comes from the tag and is written into
+# Cargo.toml for the build only, without a commit. crates.io trusted publishing: the workflow trades
+# its OIDC token for a short-lived crates.io token, so no token is stored in the repository.
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: crates.io
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Set the version from the tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            echo "Run this on a v* tag, not on $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          version="${GITHUB_REF_NAME#v}"
+          if ! echo "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$'; then
+            echo "Tag $GITHUB_REF_NAME is not a release version" >&2
+            exit 1
+          fi
+          sed -i -E "0,/^version = \".*\"$/s//version = \"$version\"/" Cargo.toml
+          grep -q "^version = \"$version\"$" Cargo.toml
+          echo "Building $version"
+
+      - name: Test
+        run: cargo test --all-features
+
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+
+      - name: Publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --all-features --allow-dirty

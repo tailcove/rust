@@ -1,0 +1,41 @@
+[package]
+name = "tailcove"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Send your Rust app's logs to Tailcove: a tracing layer that batches lines and ships them in the background, with a service provider for Laravel Rust."
+license = "MIT"
+repository = "https://github.com/tailcove/rust"
+homepage = "https://tailcove.dev"
+documentation = "https://docs.rs/tailcove"
+readme = "README.md"
+keywords = ["logging", "tracing", "tailcove", "laravel", "logs"]
+categories = ["development-tools::debugging"]
+authors = ["Tailcove"]
+include = ["src/**", "Cargo.toml", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[features]
+default = []
+## A service provider for Laravel Rust (`laravel-rust`): `TailcoveServiceProvider`.
+laravel = ["dep:laravel-rust"]
+
+[dependencies]
+gethostname = "1"
+serde_json = "1"
+tracing = "0.1"
+tracing-core = "0.1"
+tracing-log = { version = "0.2", default-features = false }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+laravel-rust = { version = "0.1.4", default-features = false, optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tracing-subscriber = { version = "0.3", default-features = false, features = ["registry", "std", "fmt"] }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[[test]]
+name = "laravel"
+required-features = ["laravel"]
