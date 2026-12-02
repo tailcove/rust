@@ -13,6 +13,7 @@ env:
 
 jobs:
   test:
+    name: test (${{ matrix.rust }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
