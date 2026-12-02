@@ -27,6 +27,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Set the version from the tag
+        id: version
         run: |
           if [ "$GITHUB_REF_TYPE" != "tag" ]; then
             echo "Run this on a v* tag, not on $GITHUB_REF_NAME" >&2
@@ -39,15 +40,30 @@ jobs:
           fi
           sed -i -E "0,/^version = \".*\"$/s//version = \"$version\"/" Cargo.toml
           grep -q "^version = \"$version\"$" Cargo.toml
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Building $version"
 
+      - name: Skip a version crates.io already has
+        id: existing
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          status="$(curl -s -o /dev/null -w '%{http_code}' -A 'tailcove-rust-publish (github.com/tailcove/rust)' "https://crates.io/api/v1/crates/tailcove/$VERSION")"
+          if [ "$status" = "200" ]; then
+            echo "tailcove $VERSION is on crates.io already; nothing to publish." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Test
+        if: steps.existing.outputs.published != 'true'
         run: cargo test --all-features
 
       - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.existing.outputs.published != 'true'
         id: auth
 
       - name: Publish
+        if: steps.existing.outputs.published != 'true'
         env:
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: cargo publish --all-features --allow-dirty
